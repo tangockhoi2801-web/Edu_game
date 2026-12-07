@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState, type FormEvent, type CSSProperties } from
 import {
   Activity, ArrowLeft, ArrowRight, Award, BarChart3, BookOpen, Check, CheckCircle2,
   ChevronRight, CircleHelp, Coins, Compass, Crown, Flame, GraduationCap, Heart,
-  Home, Lock, LogOut, Map, Menu, Package, Play, RotateCcw, Search, Shield,
+  Home, Lock, LogOut, Map as MapIcon, Menu, Package, Play, RotateCcw, Search, Shield,
   Sparkles, Star, Target, Trophy, X, Zap
 } from 'lucide-react';
 import { allStages, questionById, shopItems, stageById, worlds } from './data';
@@ -25,7 +25,7 @@ interface GameResult {
 
 const navItems = [
   { id: 'home' as View, label: 'Tổng quan', icon: Home },
-  { id: 'map' as View, label: 'Bản đồ thế giới', icon: Map },
+  { id: 'map' as View, label: 'Bản đồ thế giới', icon: MapIcon },
   { id: 'quests' as View, label: 'Nhiệm vụ', icon: Target },
   { id: 'archive' as View, label: 'Thư viện tri thức', icon: BookOpen },
   { id: 'analytics' as View, label: 'Phân tích học tập', icon: BarChart3 },
@@ -393,7 +393,7 @@ function App() {
           <div><strong>{player.clears.length} màn đã vượt</strong><small>Tiếp tục giữ nhịp học tập</small></div>
         </div>
         <button className="sidebar-profile" onClick={() => setView('profile')}>
-          <div className="avatar-small">{player.profile.avatar}</div><div className="sidebar-profile-copy"><strong>{player.profile.name}</strong><small>Nhà thám hiểm · Lv.{level.level}</small></div><ChevronRight size={16} />
+          <div className="avatar-small">{player.profile!.avatar}</div><div className="sidebar-profile-copy"><strong>{player.profile!.name}</strong><small>Nhà thám hiểm · Lv.{level.level}</small></div><ChevronRight size={16} />
         </button>
       </div>
     </aside>
@@ -405,7 +405,7 @@ function App() {
       <div className="topbar-actions">
         <div className="resource-pill coins-pill"><span className="coin-icon">✦</span><strong>{player.coins.toLocaleString('vi-VN')}</strong><small>COINS</small></div>
         <div className="resource-pill xp-pill"><Zap size={15} /><strong>{player.exp.toLocaleString('vi-VN')}</strong><small>EXP</small></div>
-        <button className="top-avatar" onClick={() => setView('profile')}>{player.profile.avatar}</button>
+        <button className="top-avatar" onClick={() => setView('profile')}>{player.profile!.avatar}</button>
       </div>
     </header>
   );
@@ -488,7 +488,7 @@ function App() {
         {worlds.map(world => <button key={world.id} onClick={() => setSelectedWorld(world.id)} className={'world-selector-card ' + (selectedWorld === world.id ? 'selected' : '')} style={{ '--world-accent': world.accent } as CSSProperties}><span>{world.icon}</span><div><strong>{world.title}</strong><small>{world.stages.filter(stage => player.completed.includes(stage.id)).length}/{world.stages.length} màn đã vượt</small></div>{selectedWorld === world.id && <CheckCircle2 size={17} />}</button>)}
       </div>
       <section className="map-world-hero" style={{ '--world-accent': selectedWorldData.accent } as CSSProperties}>
-        <div className="map-world-copy"><span className="world-emblem large">{selectedWorldData.icon}</span><p className="eyebrow">WORLD {worlds.findIndex(item => item.id === selectedWorld) + 1} · EXPLORATION ZONE</p><h2>{selectedWorldData.title}</h2><p>{selectedWorldData.subtitle}</p><div className="map-world-meta"><span><Map size={14} /> {selectedWorldData.stages.length} màn chơi</span><span><Star size={14} /> {selectedWorldData.stages.filter(stage => player.completed.includes(stage.id)).length} đã hoàn thành</span></div></div>
+        <div className="map-world-copy"><span className="world-emblem large">{selectedWorldData.icon}</span><p className="eyebrow">WORLD {worlds.findIndex(item => item.id === selectedWorld) + 1} · EXPLORATION ZONE</p><h2>{selectedWorldData.title}</h2><p>{selectedWorldData.subtitle}</p><div className="map-world-meta"><span><MapIcon size={14} /> {selectedWorldData.stages.length} màn chơi</span><span><Star size={14} /> {selectedWorldData.stages.filter(stage => player.completed.includes(stage.id)).length} đã hoàn thành</span></div></div>
         <div className="map-planet-art"><div className="map-planet-orbit" /><div className="map-planet">{selectedWorldData.icon}</div><span className="map-star star-a">✦</span><span className="map-star star-b">✧</span><span className="map-star star-c">·</span></div>
       </section>
       <div className="stage-section-heading"><div><p className="eyebrow">THE ADVENTURE PATH</p><h2>Hành trình chinh phục</h2></div><span className="muted">{selectedWorldData.stages.filter(stage => player.completed.includes(stage.id)).length}/{selectedWorldData.stages.length} hoàn thành</span></div>
@@ -560,7 +560,7 @@ function App() {
   const renderInventory = () => (
     <>
       {pageTitle('ITEM COLLECTION', 'Túi đồ & cửa hàng', 'Trang phục và phụ kiện chỉ thay đổi ngoại hình nhân vật, không tạo lợi thế khi làm bài.')}
-      <div className="inventory-hero"><div className="inventory-avatar">{player.profile.avatar}<span>{shopItems.find(item => item.id === player.equipped)?.icon ?? '🧥'}</span></div><div><p className="eyebrow">CURRENT LOADOUT</p><h2>{player.profile.name}</h2><p>Đang trang bị: {shopItems.find(item => item.id === player.equipped)?.name ?? 'Áo choàng lữ hành'}</p><span className="level-chip">LEVEL {level.level}</span></div><div className="inventory-balance"><Coins size={19} /><strong>{player.coins}</strong><small>COINS AVAILABLE</small></div></div>
+      <div className="inventory-hero"><div className="inventory-avatar">{player.profile!.avatar}<span>{shopItems.find(item => item.id === player.equipped)?.icon ?? '🧥'}</span></div><div><p className="eyebrow">CURRENT LOADOUT</p><h2>{player.profile!.name}</h2><p>Đang trang bị: {shopItems.find(item => item.id === player.equipped)?.name ?? 'Áo choàng lữ hành'}</p><span className="level-chip">LEVEL {level.level}</span></div><div className="inventory-balance"><Coins size={19} /><strong>{player.coins}</strong><small>COINS AVAILABLE</small></div></div>
       <div className="section-title-row"><div><p className="eyebrow">COSMETIC COLLECTION</p><h2>Bộ sưu tập vật phẩm</h2></div><span className="muted">{player.inventory.length}/{shopItems.length} vật phẩm sở hữu</span></div>
       <div className="shop-grid">{shopItems.map(item => { const owned = player.inventory.includes(item.id); const equipped = player.equipped === item.id; return <div className={'shop-card ' + (equipped ? 'equipped' : '')} key={item.id}><div className="shop-item-art">{item.icon}{equipped && <span><Check size={12} /> ĐANG DÙNG</span>}</div><h3>{item.name}</h3><p>{item.description}</p><div className="shop-card-bottom"><span>{item.price === 0 ? 'MIỄN PHÍ' : <><span className="coin-icon">✦</span> {item.price}</>}</span><button disabled={equipped} className={owned ? 'replay-button' : 'primary-button'} onClick={() => buyItem(item.id, item.price)}>{equipped ? 'Đang dùng' : owned ? 'Trang bị' : 'Mua vật phẩm'}</button></div></div>; })}</div>
     </>
@@ -569,7 +569,7 @@ function App() {
   const renderProfile = () => (
     <>
       {pageTitle('PLAYER PROFILE', 'Hồ sơ nhà thám hiểm', 'Theo dõi thành tích, cấp độ và toàn bộ dấu mốc trên hành trình.')}
-      <section className="profile-hero"><div className="profile-avatar-large">{player.profile.avatar}</div><div className="profile-main"><p className="eyebrow">KNOWLEDGE EXPLORER</p><h2>{player.profile.name}</h2><div className="profile-badges"><span><Star size={13} /> Level {level.level}</span><span><Trophy size={13} /> {player.completed.length} màn hoàn thành</span><span><Flame size={13} /> {player.clears.length} lần chiến thắng</span></div></div><div className="profile-exp"><strong>{level.current} / {level.needed} EXP</strong>{progressBar(level.percent)}<small>Tiến độ cấp độ hiện tại</small></div></section>
+      <section className="profile-hero"><div className="profile-avatar-large">{player.profile!.avatar}</div><div className="profile-main"><p className="eyebrow">KNOWLEDGE EXPLORER</p><h2>{player.profile!.name}</h2><div className="profile-badges"><span><Star size={13} /> Level {level.level}</span><span><Trophy size={13} /> {player.completed.length} màn hoàn thành</span><span><Flame size={13} /> {player.clears.length} lần chiến thắng</span></div></div><div className="profile-exp"><strong>{level.current} / {level.needed} EXP</strong>{progressBar(level.percent)}<small>Tiến độ cấp độ hiện tại</small></div></section>
       <div className="profile-achievements"><div className="section-title-row"><div><p className="eyebrow">ACHIEVEMENTS</p><h2>Dấu mốc đã đạt</h2></div></div><div className="achievement-grid">
         {[{id:'first',title:'Bước chân đầu tiên',desc:'Hoàn thành màn học đầu tiên.',icon:'🌱',done:player.completed.length>=1},{id:'five',title:'Kẻ khám phá',desc:'Hoàn thành 5 màn học tập.',icon:'🧭',done:player.completed.length>=5},{id:'boss',title:'Kẻ hạ Boss',desc:'Chiến thắng một thử thách Boss.',icon:'👑',done:player.completed.some(id => id.endsWith('boss'))},{id:'accurate',title:'Tư duy chính xác',desc:'Đạt ít nhất 80% chính xác sau 10 câu.',icon:'🎯',done:player.history.length>=10 && player.history.filter(item=>item.correct).length/player.history.length>=0.8}].map(item => <div key={item.id} className={'achievement-card ' + (item.done?'earned':'')}><span>{item.icon}</span><div><strong>{item.title}</strong><small>{item.desc}</small></div>{item.done?<CheckCircle2 size={17}/>:<Lock size={15}/>}</div>)}
       </div></div>
